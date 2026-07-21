@@ -165,21 +165,48 @@ enum AppIcon {
     /// Shows a custom About window. The system About panel clamps icons and cannot show 1024×1024 artwork.
     static func showAboutPanel() {
         if let aboutWindow, aboutWindow.isVisible {
+            centerOverAppWindow(aboutWindow)
             aboutWindow.makeKeyAndOrderFront(nil)
             NSApp.activate(ignoringOtherApps: true)
             return
         }
 
         let hosting = NSHostingController(rootView: AboutView())
+        // Resolve the intrinsic SwiftUI size before positioning so centering uses the real dialog dimensions.
+        let contentSize = hosting.sizeThatFits(in: NSSize(
+            width: CGFloat.greatestFiniteMagnitude,
+            height: CGFloat.greatestFiniteMagnitude
+        ))
+
         let window = NSWindow(contentViewController: hosting)
         window.title = "About MacCommander"
         window.styleMask = [.titled, .closable]
         window.titlebarAppearsTransparent = false
         window.isReleasedWhenClosed = false
-        window.center()
+        window.setContentSize(contentSize)
+        centerOverAppWindow(window)
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
         aboutWindow = window
+    }
+
+    /// Centers `window` horizontally and vertically over the main MacCommander window.
+    private static func centerOverAppWindow(_ window: NSWindow) {
+        let candidates = [NSApp.keyWindow, NSApp.mainWindow].compactMap { $0 }
+            + NSApp.windows.filter(\.isVisible)
+        let parent = candidates.first { $0 !== window && $0 !== aboutWindow }
+        guard let parent else {
+            window.center()
+            return
+        }
+
+        let parentFrame = parent.frame
+        let dialogSize = window.frame.size
+        let origin = NSPoint(
+            x: parentFrame.midX - dialogSize.width / 2,
+            y: parentFrame.midY - dialogSize.height / 2
+        )
+        window.setFrame(NSRect(origin: origin, size: dialogSize), display: true)
     }
 
     static func closeAboutPanel() {

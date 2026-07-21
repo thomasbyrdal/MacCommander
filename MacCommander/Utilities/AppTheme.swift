@@ -2,6 +2,7 @@
 //  AppTheme.swift
 //  MacCommander
 //
+// Defines the different Themes for the app. 
 
 import SwiftUI
 
