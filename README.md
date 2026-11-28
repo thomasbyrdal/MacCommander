@@ -4,6 +4,8 @@ A dual-pane file manager for macOS, inspired by Norton Commander and Total Comma
 
 Built with **Swift 6** and **SwiftUI**, MacCommander focuses on keyboard-driven workflows, fast directory browsing, and familiar F-key operations — while still fitting naturally into the macOS desktop.
 
+![MacCommander classic blue theme](Screenshots/classic_blue.png)
+
 ## Features
 
 ### Dual-pane browsing
